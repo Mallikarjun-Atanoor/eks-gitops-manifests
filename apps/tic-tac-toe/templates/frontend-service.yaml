@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: {{ include "tic-tac-toe.name" . }}-frontend
+  labels:
+    {{- include "tic-tac-toe.labels" . | nindent 4 }}
+    app.kubernetes.io/component: frontend
+
+spec:
+  type: {{ .Values.frontend.service.type }}
+
+  selector:
+    {{- include "tic-tac-toe.selectorLabels" (dict "Release" .Release "component" "frontend") | nindent 4 }}
+
+  ports:
+    - name: http
+      port: {{ .Values.frontend.service.port }}
+      targetPort: {{ .Values.frontend.service.targetPort }}
+      protocol: TCP

@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: postgres
+  labels:
+    {{- include "tic-tac-toe.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+
+spec:
+  serviceName: postgres
+  replicas: {{ .Values.postgres.replicaCount }}
+
+  selector:
+    matchLabels:
+      {{- include "tic-tac-toe.selectorLabels" (dict "Release" .Release "component" "postgres") | nindent 6 }}
+
+  template:
+    metadata:
+      labels:
+        {{- include "tic-tac-toe.selectorLabels" (dict "Release" .Release "component" "postgres") | nindent 8 }}
+
+    spec:
+      containers:
+        - name: postgres
+
+          image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
+          imagePullPolicy: {{ .Values.postgres.image.pullPolicy }}
+
+          ports:
+            - name: postgres
+              containerPort: {{ .Values.postgres.service.port }}
+              protocol: TCP
+
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.postgres.database.name | quote }}
+
+            - name: POSTGRES_USER
+              value: {{ .Values.postgres.database.user | quote }}
+
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgres.database.existingSecret }}
+                  key: {{ .Values.postgres.database.passwordKey }}
+
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 30
+            periodSeconds: 20
+
+          resources:
+            {{- toYaml .Values.postgres.resources | nindent 12 }}
+
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+
+      spec:
+        accessModes:
+          - {{ .Values.postgres.persistence.accessMode }}
+
+        storageClassName: {{ .Values.postgres.persistence.storageClass }}
+
+        resources:
+          requests:
+            storage: {{ .Values.postgres.persistence.size }}

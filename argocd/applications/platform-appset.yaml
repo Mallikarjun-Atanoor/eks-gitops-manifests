@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platform-appset
+  namespace: argocd
+
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missing_key=error
+
+  generators:
+    - git:
+        repoURL: https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
+        revision: main
+        directories:
+          - path: platfom-addons
+
+  template:
+    metadata: 'platform-{{.path.basename}}'
+    labels:
+      app.kubernetes.io/part-of: eks-platform
+
+    spec:
+      project: platform-project
+      source:
+        repoURL: https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
+        targetRevision: main
+        path: '{{.base.path}}'
+
+        helm:
+          releaseName: '{{.path.basename}}'
+          valueFiles:
+            - values.yaml
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{if eq .path.basename "cert-manager"}}cert-manager{{else if eq .path.basename "external-dns"}}external-dns{{else if eq .path.basename "ack"}}ack-system{{else}}kube-system{{end}}'
+
+      syncPolicy:
+        automated: 
+          selfHeal: true
+          prune: true 
+
+      syncOptions:
+        - CreateNampespace: true
+        - PruneLast: true
+
+  

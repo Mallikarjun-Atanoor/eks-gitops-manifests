@@ -1,0 +1,33 @@
+global:
+  logging:
+    level: info
+  
+configs:
+  params:
+    server.insecure: "false"
+  
+server:
+  replicas: 1
+  service:
+    type: ClusterIP
+  metrics:
+    enabled: true
+
+controller:
+  replicas: 1
+  metrics:
+    enabled: true
+
+repoServer:
+  replicas: 1
+  metrics:
+    enabled: true
+
+applicationSet:
+  enabled: true
+
+dex:
+  enabled: false
+
+notifications:
+  enabled: false

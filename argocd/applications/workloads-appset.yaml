@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: workloads-appset
+  namespace: argocd
+
+spec:
+  goTemplate: true
+  goTemplateOPtions:
+    - missingKey=error
+
+  generators:
+    - git:
+        repoURL: https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
+        revision: main
+        directories:
+          - path: apps/*
+
+        template:
+          metadata:
+            name: '{{.path.basename}}'
+            labels:
+              app.kubernetes.io/part-of: eks-workloads
+            
+          spec:
+            project: applications
+
+            source:
+              repoURL: https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
+              targetRevision: main
+              path: '{{.path.path}}'
+
+              helm:
+                releaseName: '{{.path.basename}}'
+                valueFiles:
+                  - values.yaml
+
+            destination:
+              server: https://kubernetes.default.svc
+              namespace: '{{.path.basename}}'
+
+            syncPolicy:
+              automated:
+                selfHeal: true
+                prune: true
+
+              syncOptions:
+                - CreateNampespace: true
+                - PruneLast: true
+
+            
+

@@ -1,0 +1,89 @@
+# Global application configuration
+nameOverride: ""
+fullnameOverride: ""
+
+# Frontend configuration
+frontend:
+  replicaCount: 2
+
+  image:
+    repository: "008800740594.dkr.ecr.us-east-1.amazonaws.com/eks-workloads-dev-frontend"
+    tag: "v4"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Backend configuration
+backend:
+  replicaCount: 2
+
+  image:
+    repository: "008800740594.dkr.ecr.us-east-1.amazonaws.com/eks-workloads-dev-backend"
+    tag: "v3"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 8000
+    targetPort: 8000
+
+  env:
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_NAME: tic_tac_toe
+    DB_USER: postgres
+
+  database:
+    existingSecret: postgres-secret
+    passwordKey: POSTGRES_PASSWORD
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# PostgreSQL configuration
+postgres:
+  replicaCount: 1
+
+  image:
+    repository: postgres
+    tag: "15"
+    pullPolicy: IfNotPresent
+
+  service:
+    port: 5432
+
+  database:
+    name: tic_tac_toe
+    user: postgres
+    existingSecret: postgres-secret
+    passwordKey: POSTGRES_PASSWORD
+
+  persistence:
+    enabled: true
+    storageClass: gp3
+    accessMode: ReadWriteOnce
+    size: 10Gi
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi

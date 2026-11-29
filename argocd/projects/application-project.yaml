@@ -1,0 +1,53 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: applications
+  namespace: argocd
+  finalizers:
+    - resources-finalizers.argocd.argocd.io
+
+spec:
+  description: EKS application workloads
+
+  sourceRepos:
+    - https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
+  
+  destination:
+    - namespace: tic-tac-toe
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist: []
+
+  namespaceResourceWhiteilst:
+    - group: ""
+      kind: ConfigMap
+
+    - group: ""
+      kind: Secret
+
+    - group: ""
+      kind: Service
+
+    - group: ""
+      kind: ServiceAccount
+
+    - group: ""
+      kind: PersistentVolumeClaim
+
+    - group: apps
+      kind: Deployment
+
+    - group: apps
+      kind: StatefulSet
+
+    - group: networking.k8s.io
+      kind: NetworkPolicy
+
+    - group: batch
+      kind: Job
+
+    - group: batch
+      kind: CronJob
+
+    - group: autoscaling
+      kind: HorizontalPodAutoscaler

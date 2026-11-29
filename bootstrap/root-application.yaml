@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources.finalizers.argocd.argoproj.io
+
+spec:
+  project: platform
+
+  source:
+    repoURL: https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
+    targetRevision: main
+    path: argocd
+    directory:
+      recursive: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+
+  syncPolicy:
+    automated: true
+    selfHeal: true
+    prune: true
+
+  syncOptions:
+    - PruneLast: true

@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform-project
+  namespace: argocd
+  finalizers:
+    - resources-finalizers.argocd.argoproj.io
+
+spec:
+  description: EKS platform addons and argocd configuration
+  sourceRepos:
+    - https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
+
+  destination:
+    - namespace: argocd
+      server: https://kubernetes.default.svc
+
+    - namespace: kube-system
+      server: https://kubernetes.default.svc
+
+    - namespace: cert-manager
+      server: https://kubernetes.default.svc
+
+    - namespace: external-dns
+      server: https://kubernetes.default.svc
+    
+    - namespace: ack-system
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist:
+  - group: "*"
+    kind: "*"
+
+  namespaceResourceWhiteilst:
+  - group: "*"
+    kind: "*"
+
