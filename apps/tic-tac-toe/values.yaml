@@ -7,7 +7,7 @@ frontend:
   replicaCount: 2
 
   image:
-    repository: "008800740594.dkr.ecr.us-east-1.amazonaws.com/eks-workloads-dev-frontend"
+    repository: 008800740594.dkr.ecr.us-east-1.amazonaws.com/eks-workloads-dev-frontend
     tag: "v4"
     pullPolicy: IfNotPresent
 
@@ -29,7 +29,7 @@ backend:
   replicaCount: 2
 
   image:
-    repository: "008800740594.dkr.ecr.us-east-1.amazonaws.com/eks-workloads-dev-backend"
+    repository: "008800740594.dkr.ecr.us-east-1.amazonaws.com/eks-workloads-dev-backend
     tag: "v3"
     pullPolicy: IfNotPresent
 

@@ -4,14 +4,14 @@ metadata:
   name: platform-project
   namespace: argocd
   finalizers:
-    - resources-finalizers.argocd.argoproj.io
+    - resources-finalizer.argocd.argoproj.io
 
 spec:
   description: EKS platform addons and argocd configuration
   sourceRepos:
     - https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
 
-  destination:
+  destinations:
     - namespace: argocd
       server: https://kubernetes.default.svc
 
@@ -31,7 +31,7 @@ spec:
   - group: "*"
     kind: "*"
 
-  namespaceResourceWhiteilst:
+  namespaceResourceWhitelist:
   - group: "*"
     kind: "*"
 
