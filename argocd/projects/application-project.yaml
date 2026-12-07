@@ -4,7 +4,7 @@ metadata:
   name: applications
   namespace: argocd
   finalizers:
-    - resources-finalizers.argocd.argocd.io
+    - resources-finalizer.argocd.argoproj.io
 
 spec:
   description: EKS application workloads
@@ -12,13 +12,13 @@ spec:
   sourceRepos:
     - https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
   
-  destination:
+  destinations:
     - namespace: tic-tac-toe
       server: https://kubernetes.default.svc
 
   clusterResourceWhitelist: []
 
-  namespaceResourceWhiteilst:
+  namespaceResourceWhitelist:
     - group: ""
       kind: ConfigMap
 
