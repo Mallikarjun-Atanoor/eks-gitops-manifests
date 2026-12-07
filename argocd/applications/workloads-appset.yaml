@@ -6,8 +6,8 @@ metadata:
 
 spec:
   goTemplate: true
-  goTemplateOPtions:
-    - missingKey=error
+  goTemplateOptions:
+    - missingkey=error 
 
   generators:
     - git:
@@ -15,38 +15,37 @@ spec:
         revision: main
         directories:
           - path: apps/*
-
-        template:
-          metadata:
-            name: '{{.path.basename}}'
-            labels:
-              app.kubernetes.io/part-of: eks-workloads
             
-          spec:
-            project: applications
+  template:
+    metadata:
+      name: '{{.path.basename}}'
+      labels:
+        app.kubernetes.io/part-of: eks-workloads 
+    spec:
+      project: applications
 
-            source:
-              repoURL: https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
-              targetRevision: main
-              path: '{{.path.path}}'
+      source:
+        repoURL: https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
+        targetRevision: main
+        path: '{{.path.path}}'
 
-              helm:
-                releaseName: '{{.path.basename}}'
-                valueFiles:
-                  - values.yaml
+        helm:
+          releaseName: '{{.path.basename}}'
+          valueFiles:
+            - values.yaml
 
-            destination:
-              server: https://kubernetes.default.svc
-              namespace: '{{.path.basename}}'
+      destination:
+          server: https://kubernetes.default.svc
+          namespace: '{{.path.basename}}'
 
-            syncPolicy:
-              automated:
-                selfHeal: true
-                prune: true
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
 
-              syncOptions:
-                - CreateNampespace: true
-                - PruneLast: true
+        syncOptions:
+          - CreateNamespace=true
+          - PruneLast=true
 
             
 

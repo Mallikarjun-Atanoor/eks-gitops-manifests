@@ -7,26 +7,27 @@ metadata:
 spec:
   goTemplate: true
   goTemplateOptions:
-    - missing_key=error
+    - missingkey=error
 
   generators:
     - git:
         repoURL: https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
         revision: main
         directories:
-          - path: platfom-addons
+          - path: platform-addons/*
 
   template:
-    metadata: 'platform-{{.path.basename}}'
-    labels:
-      app.kubernetes.io/part-of: eks-platform
+    metadata:
+      name: 'platform-{{.path.basename}}' 
+      labels:
+        app.kubernetes.io/part-of: eks-platform
 
     spec:
-      project: platform-project
+      project: platform
       source:
         repoURL: https://github.com/Mallikarjun-Atanoor/eks-gitops-manifests.git
         targetRevision: main
-        path: '{{.base.path}}'
+        path: '{{.path.path}}'
 
         helm:
           releaseName: '{{.path.basename}}'
@@ -42,8 +43,8 @@ spec:
           selfHeal: true
           prune: true 
 
-      syncOptions:
-        - CreateNampespace: true
-        - PruneLast: true
+        syncOptions:
+          - CreateNamespace=true
+          - PruneLast=true
 
   

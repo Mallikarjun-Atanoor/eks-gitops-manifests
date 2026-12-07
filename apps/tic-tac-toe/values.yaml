@@ -29,7 +29,7 @@ backend:
   replicaCount: 2
 
   image:
-    repository: "008800740594.dkr.ecr.us-east-1.amazonaws.com/eks-workloads-dev-backend
+    repository: 008800740594.dkr.ecr.us-east-1.amazonaws.com/eks-workloads-dev-backend
     tag: "v3"
     pullPolicy: IfNotPresent
 
