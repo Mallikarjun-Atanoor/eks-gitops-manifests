@@ -8,7 +8,7 @@ frontend:
 
   image:
     repository: 008800740594.dkr.ecr.us-east-1.amazonaws.com/eks-workloads-dev-frontend
-    tag: "v4"
+    tag: "v5"
     pullPolicy: IfNotPresent
 
   service:
